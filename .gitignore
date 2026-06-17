@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.log
+
+# Secrets y entorno
+.env
+.env.local
+
+# Base de datos y estado del navegador (datos sensibles / sesión de FB)
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+storage-state.json
+user-data-dir/
+
+# Artefactos de tests
+coverage/
+test/fixtures/*.local.json

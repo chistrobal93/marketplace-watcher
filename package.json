@@ -1,0 +1,41 @@
+{
+  "name": "marketplace-watcher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Monitoreo inteligente de ofertas en Facebook Marketplace para reventa",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:check": "tsx src/cli/db-check.ts",
+    "llm:check": "tsx src/cli/llm-check.ts",
+    "scrape:once": "tsx src/cli/scrape-once.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.3",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "grammy": "^1.43.0",
+    "node-cron": "^4.2.1",
+    "openai": "^6.42.0",
+    "patchright": "^1.60.2",
+    "pino": "^10.3.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "drizzle-kit": "^0.31.10",
+    "pino-pretty": "^13.1.3",
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.6"
+  }
+}

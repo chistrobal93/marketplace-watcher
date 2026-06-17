@@ -1,0 +1,47 @@
+{
+  "data": {
+    "marketplace_search": {
+      "feed_units": {
+        "edges": [
+          {
+            "node": {
+              "__typename": "MarketplaceFeedListingStoryObject",
+              "listing": {
+                "id": "1001",
+                "marketplace_listing_title": "iPhone 13 128GB impecable",
+                "listing_price": { "amount": "350000", "currency": "CLP", "formatted_amount": "$350.000" },
+                "location": { "reverse_geocode": { "city": "Santiago" } },
+                "primary_listing_photo": { "image": { "uri": "https://scontent.example/iphone.jpg" } },
+                "marketplace_listing_seller": { "id": "5001", "name": "Juan Pérez" },
+                "marketplace_listing_category_id": "electronics"
+              }
+            }
+          },
+          {
+            "node": {
+              "__typename": "MarketplaceFeedListingStoryObject",
+              "listing": {
+                "id": "1002",
+                "marketplace_listing_title": "Bicicleta MTB rodado 29",
+                "listing_price": { "amount": "180000", "currency": "CLP" },
+                "location": { "reverse_geocode": { "city": "Maipú" } },
+                "primary_listing_photo": { "image": { "uri": "https://scontent.example/bike.jpg" } },
+                "marketplace_listing_seller": { "id": "5002", "name": "María" }
+              }
+            }
+          },
+          {
+            "node": {
+              "__typename": "MarketplaceFeedListingStoryObject",
+              "listing": {
+                "id": "1001",
+                "marketplace_listing_title": "iPhone 13 128GB impecable (republicado)",
+                "listing_price": { "amount": "350000", "currency": "CLP" }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
