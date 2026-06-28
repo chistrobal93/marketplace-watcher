@@ -4,7 +4,8 @@ import type { NormalizedListing } from "../src/types";
 
 const mk = (over: Partial<NormalizedListing> = {}): NormalizedListing => ({
   fbId: "1",
-  title: "iPhone 13",
+  title: "Fender Stratocaster",
+  description: null,
   price: 100000,
   currency: "CLP",
   city: null,
@@ -28,8 +29,28 @@ describe("applyHardFilters", () => {
   });
 
   it("rechaza por keyword excluida (sin distinguir mayúsculas)", () => {
-    const d = applyHardFilters(mk({ title: "iPhone 13 REPLICA" }), { excludeKeywords: ["replica"] });
+    const d = applyHardFilters(mk({ title: "Fender Stratocaster REPLICA" }), { excludeKeywords: ["replica"] });
     expect(d.rejectedBy).toBe("exclude_keyword");
+  });
+
+  it("rechaza avisos que parecen vendidos por el título", () => {
+    const d = applyHardFilters(mk({ title: "Amplificador Marshall (Vendido)" }), {});
+    expect(d.passed).toBe(false);
+    expect(d.rejectedBy).toBe("sold");
+  });
+
+  it("detecta 'vendido' también en la descripción", () => {
+    const d = applyHardFilters(mk({ description: "Excelente estado. Ya se vendió, gracias." }), {});
+    expect(d.rejectedBy).toBe("sold");
+  });
+
+  it("no confunde 'se vende' (activo) con vendido", () => {
+    expect(applyHardFilters(mk({ title: "Se vende guitarra Fender" }), {}).passed).toBe(true);
+  });
+
+  it("permite desactivar la detección de vendido", () => {
+    const d = applyHardFilters(mk({ title: "Marshall (Vendido)" }), { detectSold: false });
+    expect(d.passed).toBe(true);
   });
 
   it("rechaza vendedores bloqueados", () => {

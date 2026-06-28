@@ -12,7 +12,24 @@ export interface HardFilterConfig {
   excludeKeywords?: string[];
   /** IDs de vendedores bloqueados por feedback previo. */
   blockedSellerIds?: ReadonlySet<string>;
+  /**
+   * Descarta avisos cuyo título o descripción sugiera que ya se vendió.
+   * Activado por defecto (solo se omite con `false` explícito).
+   */
+  detectSold?: boolean;
 }
+
+/**
+ * Señales de "ya vendido" en título/descripción. Evitamos falsos positivos:
+ * NO incluimos "se vende" (= en venta, activo) ni "vende" suelto, y acotamos
+ * "sold" con límites de palabra para no pegar con "soldado"/"soldadura".
+ */
+const SOLD_PATTERNS: readonly RegExp[] = [
+  /\bvendid[oa]s?\b/i, // vendido / vendida / vendidos / vendidas
+  /se\s+vendi[oó]/i, // "se vendió" / "se vendio"
+  /\bsold(?:\s+out)?\b/i, // sold / sold out
+  /\breservad[oa]s?\b/i, // reservado / reservada (no disponible para flipping)
+];
 
 const pass: FilterDecision = { passed: true, rejectedBy: null, reason: null };
 
@@ -42,6 +59,14 @@ export function applyHardFilters(
     const haystack = listing.title.toLowerCase();
     const hit = cfg.excludeKeywords.find((k) => haystack.includes(k.toLowerCase()));
     if (hit) return reject("exclude_keyword", `el título contiene "${hit}"`);
+  }
+
+  if (cfg.detectSold !== false) {
+    const haystack = `${listing.title}\n${listing.description ?? ""}`;
+    for (const re of SOLD_PATTERNS) {
+      const m = haystack.match(re);
+      if (m) return reject("sold", `parece vendido (coincide "${m[0].trim()}")`);
+    }
   }
 
   if (cfg.blockedSellerIds && listing.seller && cfg.blockedSellerIds.has(listing.seller.fbId)) {
