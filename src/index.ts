@@ -4,7 +4,7 @@ import { db } from "./db/index";
 import { seed } from "./db/seed";
 import { searches as searchesT } from "./db/schema";
 import { createBot } from "./notify/bot";
-import { launchContext } from "./scraper/browser";
+import { launchContext, ensureLoggedIn } from "./scraper/browser";
 import { Scheduler } from "./scheduler/index";
 import { runSearch } from "./pipeline/run";
 import { logger } from "./logger";
@@ -23,6 +23,7 @@ async function main(): Promise<void> {
 
   // 3. Navegador con sesión persistente + proxy.
   const context = await launchContext();
+  await ensureLoggedIn(context);
 
   // 4. Scheduler: ejecuta búsquedas activas vencidas, de a una.
   const scheduler = new Scheduler(

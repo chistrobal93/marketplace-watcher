@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, client } from "../db/index";
 import { seed } from "../db/seed";
 import { searches as searchesT } from "../db/schema";
-import { launchContext } from "../scraper/browser";
+import { launchContext, ensureLoggedIn } from "../scraper/browser";
 import { runSearch } from "../pipeline/run";
 import { logger } from "../logger";
 
@@ -28,6 +28,7 @@ async function main(): Promise<void> {
   logger.info({ searchId: search.id, label: search.label }, "Ejecutando búsqueda única");
   const context = await launchContext();
   try {
+    await ensureLoggedIn(context);
     await runSearch({ db, context, bot: null }, search.id);
   } finally {
     await context.close().catch(() => undefined);
