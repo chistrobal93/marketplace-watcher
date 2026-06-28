@@ -3,7 +3,7 @@ CREATE TABLE `alerts` (
 	`listing_fb_id` text NOT NULL,
 	`telegram_message_id` integer,
 	`status` text DEFAULT 'sent' NOT NULL,
-	`sent_at` integer NOT NULL,
+	`sent_at` text NOT NULL,
 	FOREIGN KEY (`listing_fb_id`) REFERENCES `listings`(`fb_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
@@ -16,7 +16,7 @@ CREATE TABLE `feedback` (
 	`lesson_applied` text,
 	`profile_version_before` integer,
 	`profile_version_after` integer,
-	`created_at` integer NOT NULL,
+	`created_at` text NOT NULL,
 	FOREIGN KEY (`listing_fb_id`) REFERENCES `listings`(`fb_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
@@ -33,8 +33,8 @@ CREATE TABLE `listings` (
 	`image_url` text,
 	`search_id` integer,
 	`raw_json` text,
-	`first_seen` integer NOT NULL,
-	`last_seen` integer NOT NULL,
+	`first_seen` text NOT NULL,
+	`last_seen` text NOT NULL,
 	FOREIGN KEY (`seller_id`) REFERENCES `sellers`(`fb_id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`search_id`) REFERENCES `searches`(`id`) ON UPDATE no action ON DELETE no action
 );
@@ -47,7 +47,7 @@ CREATE TABLE `preference_profiles` (
 	`markdown` text NOT NULL,
 	`diff` text,
 	`feedback_origin_id` integer,
-	`created_at` integer NOT NULL
+	`created_at` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `scores` (
@@ -58,7 +58,7 @@ CREATE TABLE `scores` (
 	`reasons` text,
 	`profile_version` integer,
 	`model` text,
-	`created_at` integer NOT NULL,
+	`created_at` text NOT NULL,
 	FOREIGN KEY (`listing_fb_id`) REFERENCES `listings`(`fb_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
@@ -66,8 +66,8 @@ CREATE INDEX `idx_scores_listing` ON `scores` (`listing_fb_id`);--> statement-br
 CREATE TABLE `scrape_runs` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`search_id` integer,
-	`started_at` integer NOT NULL,
-	`finished_at` integer,
+	`started_at` text NOT NULL,
+	`finished_at` text,
 	`pages_loaded` integer DEFAULT 0 NOT NULL,
 	`new_listings` integer DEFAULT 0 NOT NULL,
 	`error_count` integer DEFAULT 0 NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE `searches` (
 	`category` text,
 	`every_minutes` integer DEFAULT 120 NOT NULL,
 	`active` integer DEFAULT true NOT NULL,
-	`created_at` integer NOT NULL
+	`created_at` text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `seller_listings` (
@@ -100,7 +100,7 @@ CREATE TABLE `seller_listings` (
 	`title` text,
 	`price` real,
 	`url` text,
-	`seen_at` integer NOT NULL,
+	`seen_at` text NOT NULL,
 	FOREIGN KEY (`seller_id`) REFERENCES `sellers`(`fb_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
@@ -109,6 +109,6 @@ CREATE TABLE `sellers` (
 	`fb_id` text PRIMARY KEY NOT NULL,
 	`name` text,
 	`url` text,
-	`first_seen` integer NOT NULL,
-	`last_seen` integer NOT NULL
+	`first_seen` text NOT NULL,
+	`last_seen` text NOT NULL
 );

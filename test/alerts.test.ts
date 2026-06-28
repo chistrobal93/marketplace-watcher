@@ -4,7 +4,8 @@ import type { NormalizedListing } from "../src/types";
 
 const listing: NormalizedListing = {
   fbId: "1001",
-  title: "iPhone <13> & más",
+  title: "Fuzz <Big Muff> & más",
+  description: null,
   price: 350000,
   currency: "CLP",
   city: "Santiago",
@@ -18,7 +19,7 @@ const listing: NormalizedListing = {
 describe("formatAlert", () => {
   it("escapa HTML y muestra precio, score y margen", () => {
     const text = formatAlert(listing, { score: 80, estimatedMargin: 0.3, reasons: ["buen margen"] });
-    expect(text).toContain("iPhone &lt;13&gt; &amp; más");
+    expect(text).toContain("Fuzz &lt;Big Muff&gt; &amp; más");
     expect(text).toContain("350.000");
     expect(text).toContain("Score 80/100");
     expect(text).toContain("margen ~30%");
@@ -28,7 +29,7 @@ describe("formatAlert", () => {
   it("genera una alerta cruda sin bloque de score", () => {
     const text = formatAlert(listing);
     expect(text).not.toContain("Score");
-    expect(text).toContain("iPhone");
+    expect(text).toContain("Fuzz");
   });
 });
 

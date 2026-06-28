@@ -5,6 +5,7 @@ import type { NormalizedListing } from "../src/types";
 const mk = (fbId: string): NormalizedListing => ({
   fbId,
   title: "t",
+  description: null,
   price: 1,
   currency: "CLP",
   city: null,

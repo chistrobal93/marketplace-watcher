@@ -8,12 +8,12 @@
               "__typename": "MarketplaceFeedListingStoryObject",
               "listing": {
                 "id": "1001",
-                "marketplace_listing_title": "iPhone 13 128GB impecable",
+                "marketplace_listing_title": "Fender Stratocaster MIM impecable",
                 "listing_price": { "amount": "350000", "currency": "CLP", "formatted_amount": "$350.000" },
                 "location": { "reverse_geocode": { "city": "Santiago" } },
-                "primary_listing_photo": { "image": { "uri": "https://scontent.example/iphone.jpg" } },
+                "primary_listing_photo": { "image": { "uri": "https://scontent.example/fender.jpg" } },
                 "marketplace_listing_seller": { "id": "5001", "name": "Juan Pérez" },
-                "marketplace_listing_category_id": "electronics"
+                "marketplace_listing_category_id": "guitars"
               }
             }
           },
@@ -22,10 +22,10 @@
               "__typename": "MarketplaceFeedListingStoryObject",
               "listing": {
                 "id": "1002",
-                "marketplace_listing_title": "Bicicleta MTB rodado 29",
+                "marketplace_listing_title": "Pedal Boss DS-1 distorsión",
                 "listing_price": { "amount": "180000", "currency": "CLP" },
                 "location": { "reverse_geocode": { "city": "Maipú" } },
-                "primary_listing_photo": { "image": { "uri": "https://scontent.example/bike.jpg" } },
+                "primary_listing_photo": { "image": { "uri": "https://scontent.example/pedal.jpg" } },
                 "marketplace_listing_seller": { "id": "5002", "name": "María" }
               }
             }
@@ -35,8 +35,20 @@
               "__typename": "MarketplaceFeedListingStoryObject",
               "listing": {
                 "id": "1001",
-                "marketplace_listing_title": "iPhone 13 128GB impecable (republicado)",
+                "marketplace_listing_title": "Fender Stratocaster MIM impecable (republicado)",
                 "listing_price": { "amount": "350000", "currency": "CLP" }
+              }
+            }
+          },
+          {
+            "node": {
+              "__typename": "MarketplaceFeedListingStoryObject",
+              "listing": {
+                "id": "1003",
+                "marketplace_listing_title": "Amplificador Marshall (Vendido)",
+                "listing_price": { "amount": "200000", "currency": "CLP" },
+                "location": { "reverse_geocode": { "city": "Ñuñoa" } },
+                "marketplace_listing_seller": { "id": "5003", "name": "Pedro" }
               }
             }
           }

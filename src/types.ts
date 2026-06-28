@@ -14,6 +14,8 @@ export interface NormalizedSeller {
 export interface NormalizedListing {
   fbId: string;
   title: string;
+  /** Descripción del aviso (puede venir vacía o recortada por FB). */
+  description: string | null;
   price: number | null;
   currency: string;
   city: string | null;

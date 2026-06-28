@@ -1,4 +1,4 @@
-import { integer, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+import { customType, integer, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
 
 /**
  * Esquema de la base de datos (SQLite + Drizzle).
@@ -6,9 +6,28 @@ import { integer, real, sqliteTable, text, index } from "drizzle-orm/sqlite-core
  * Convenciones:
  * - Los IDs de Facebook se guardan como `text` (son enteros de 64 bits que
  *   perderían precisión como number de JS).
- * - Los timestamps se guardan como epoch en milisegundos (`integer` timestamp_ms).
+ * - Los timestamps se guardan como TEXT ISO-8601 (ver `timestamp` abajo): en el
+ *   código son `Date`, pero en disco quedan legibles y compatibles con las
+ *   funciones date()/datetime() de SQLite.
  * - Las columnas JSON usan `text({ mode: "json" })`.
  */
+
+/**
+ * Timestamp persistido como TEXT ISO-8601 (p. ej. "2026-06-27T21:42:00.000Z").
+ * SQLite no tiene tipo fecha nativo; ISO-8601 ordena lexicográficamente igual que
+ * cronológicamente y es legible al inspeccionar la BD. En el código sigue siendo `Date`.
+ */
+const timestamp = customType<{ data: Date; driverData: string }>({
+  dataType() {
+    return "text";
+  },
+  toDriver(value) {
+    return value.toISOString();
+  },
+  fromDriver(value) {
+    return new Date(value);
+  },
+});
 
 const now = () => new Date();
 
@@ -29,7 +48,7 @@ export const searches = sqliteTable("searches", {
   /** Frecuencia objetivo en minutos (el scheduler aplica jitter). */
   everyMinutes: integer("every_minutes").notNull().default(120),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+  createdAt: timestamp("created_at").notNull().$defaultFn(now),
 });
 
 /** Vendedores observados (datos públicos mínimos). */
@@ -37,8 +56,8 @@ export const sellers = sqliteTable("sellers", {
   fbId: text("fb_id").primaryKey(),
   name: text("name"),
   url: text("url"),
-  firstSeen: integer("first_seen", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
-  lastSeen: integer("last_seen", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+  firstSeen: timestamp("first_seen").notNull().$defaultFn(now),
+  lastSeen: timestamp("last_seen").notNull().$defaultFn(now),
 });
 
 /** Ofertas encontradas. `rawJson` conserva el nodo GraphQL original. */
@@ -57,8 +76,8 @@ export const listings = sqliteTable(
     /** Búsqueda que lo encontró por primera vez (para agrupar comparables). */
     searchId: integer("search_id").references(() => searches.id),
     rawJson: text("raw_json", { mode: "json" }),
-    firstSeen: integer("first_seen", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
-    lastSeen: integer("last_seen", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    firstSeen: timestamp("first_seen").notNull().$defaultFn(now),
+    lastSeen: timestamp("last_seen").notNull().$defaultFn(now),
   },
   (t) => [
     index("idx_listings_seller").on(t.sellerId),
@@ -77,7 +96,7 @@ export const sellerListings = sqliteTable(
     title: text("title"),
     price: real("price"),
     url: text("url"),
-    seenAt: integer("seen_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    seenAt: timestamp("seen_at").notNull().$defaultFn(now),
   },
   (t) => [index("idx_seller_listings_seller").on(t.sellerId)],
 );
@@ -95,7 +114,7 @@ export const scores = sqliteTable(
     reasons: text("reasons", { mode: "json" }).$type<string[]>(),
     profileVersion: integer("profile_version"),
     model: text("model"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    createdAt: timestamp("created_at").notNull().$defaultFn(now),
   },
   (t) => [index("idx_scores_listing").on(t.listingFbId)],
 );
@@ -108,7 +127,7 @@ export const alerts = sqliteTable(
     listingFbId: text("listing_fb_id").notNull().references(() => listings.fbId),
     telegramMessageId: integer("telegram_message_id"),
     status: text("status", { enum: ["sent", "failed"] }).notNull().default("sent"),
-    sentAt: integer("sent_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    sentAt: timestamp("sent_at").notNull().$defaultFn(now),
   },
   (t) => [index("idx_alerts_listing").on(t.listingFbId)],
 );
@@ -126,7 +145,7 @@ export const feedback = sqliteTable(
     lessonApplied: text("lesson_applied"),
     profileVersionBefore: integer("profile_version_before"),
     profileVersionAfter: integer("profile_version_after"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    createdAt: timestamp("created_at").notNull().$defaultFn(now),
   },
   (t) => [index("idx_feedback_listing").on(t.listingFbId)],
 );
@@ -139,7 +158,7 @@ export const preferenceProfiles = sqliteTable("preference_profiles", {
   diff: text("diff"),
   /** Feedback que originó esta versión (null para la versión semilla). */
   feedbackOriginId: integer("feedback_origin_id"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+  createdAt: timestamp("created_at").notNull().$defaultFn(now),
 });
 
 /** Métricas por ejecución del scraper (control de presupuesto y salud). */
@@ -148,8 +167,8 @@ export const scrapeRuns = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     searchId: integer("search_id").references(() => searches.id),
-    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
-    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    startedAt: timestamp("started_at").notNull().$defaultFn(now),
+    finishedAt: timestamp("finished_at"),
     pagesLoaded: integer("pages_loaded").notNull().default(0),
     newListings: integer("new_listings").notNull().default(0),
     errorCount: integer("error_count").notNull().default(0),

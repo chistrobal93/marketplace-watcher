@@ -92,6 +92,13 @@ export function parseListingNode(node: Json): NormalizedListing | null {
     asString(l.custom_title);
   if (!fbId || !title) return null;
 
+  // FB recorta/oculta descripciones según el contexto; probamos las rutas conocidas.
+  const description =
+    asString(asRecord(l.redacted_description)?.text) ??
+    asString(asRecord(l.description)?.text) ??
+    asString(l.marketplace_listing_description) ??
+    null;
+
   const priceObj = asRecord(l.listing_price) ?? asRecord(l.price);
   const price = priceObj ? asAmount(priceObj.amount) : null;
   const currency = (priceObj && asString(priceObj.currency)) || "CLP";
@@ -111,6 +118,7 @@ export function parseListingNode(node: Json): NormalizedListing | null {
   return {
     fbId,
     title,
+    description,
     price,
     currency,
     city,
