@@ -50,6 +50,8 @@ export const seedSearches: NewSearch[] = [
     city: "santiago",
     radiusKm: 60,
     category: "guitars",
+    // Ejemplo de filtro duro por búsqueda: descarta imitaciones desde el título.
+    excludeKeywords: ["réplica", "replica"],
     everyMinutes: 180,
   },
 ];

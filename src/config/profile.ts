@@ -22,11 +22,9 @@ comprarla notablemente bajo el precio de mercado local y revenderla sin fricció
 - Descripción vaga o que evita mencionar el estado.
 - Categorías de baja rotación o muy estacionales.
 
-## Márgenes objetivo por categoría
-- Electrónica: ≥ 20%
-- Bicicletas: ≥ 25%
-- Herramientas: ≥ 30%
-
 ## Notas
 > Esta sección la irá completando el sistema a partir de tu feedback.
+> Los márgenes objetivo y umbrales de alerta NO van aquí: son datos
+> estructurados y viven en la tabla \`alert_criteria\` (cada dato en un solo
+> sitio). Este perfil es solo para criterios cualitativos.
 `;

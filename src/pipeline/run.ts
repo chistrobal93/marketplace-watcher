@@ -10,19 +10,22 @@ import {
   searches as searchesT,
   sellers as sellersT,
 } from "../db/schema";
+import type { HardFilterConfig } from "./filters";
 import type { NormalizedListing } from "../types";
 import { scrapeSearch } from "../scraper/marketplace";
 import { applyHardFilters } from "./filters";
 import { partitionByKnown } from "./dedup";
 import { comparablesForCategory } from "../scoring/comparables";
 import { scoreByMargin } from "../scoring/scorer";
+import {
+  blockedSellersFromFeedback,
+  loadAlertCriteria,
+  targetMarginFor,
+} from "../scoring/criteria";
 import { notifyOps, sendAlert } from "../notify/alerts";
 import { child } from "../logger";
 
 const log = child("run");
-
-/** Tope de alertas por ejecución para no inundar el chat. */
-const MAX_ALERTS_PER_RUN = 10;
 
 export interface RunDeps {
   db: DB;
@@ -73,13 +76,23 @@ export async function runSearch(deps: RunDeps, searchId: number): Promise<number
   }
 
   // Filtros duros (Capa 1) → score por margen → alertas (las mejores primero).
-  const cfg = { minPrice: search.minPrice, maxPrice: search.maxPrice };
+  const criteria = await loadAlertCriteria(db);
+  const cfg: HardFilterConfig = {
+    minPrice: search.minPrice,
+    maxPrice: search.maxPrice,
+    excludeKeywords: search.excludeKeywords ?? undefined,
+    blockedSellerIds: await blockedSellersFromFeedback(db, criteria.blockSellerAfterDowns),
+  };
   const comps = await comparablesForCategory(db, search.category);
+  const targetMargin = targetMarginFor(criteria, search.category);
   const scored = fresh
     .filter((l) => applyHardFilters(l, cfg).passed)
-    .map((l) => ({ listing: l, score: scoreByMargin(l, comps) }))
+    .map((l) => ({ listing: l, score: scoreByMargin(l, comps, targetMargin) }))
+    // Sin margen (sin comparables) no se puede evaluar: se deja pasar, igual que
+    // en los filtros duros, para que decida el usuario (clave en el arranque frío).
+    .filter(({ score }) => score.estimatedMargin == null || score.score >= criteria.minScoreToAlert)
     .sort((a, b) => b.score.score - a.score.score)
-    .slice(0, MAX_ALERTS_PER_RUN);
+    .slice(0, criteria.maxAlertsPerRun);
 
   let alertCount = 0;
   for (const { listing, score } of scored) {

@@ -2,6 +2,7 @@ import { count } from "drizzle-orm";
 import { db, client } from "../db/index";
 import { listings, preferenceProfiles, scrapeRuns, searches, sellers } from "../db/schema";
 import { seed } from "../db/seed";
+import { loadAlertCriteria } from "../scoring/criteria";
 import { logger } from "../logger";
 
 /**
@@ -23,6 +24,18 @@ async function main(): Promise<void> {
   for (const s of activeSearches) {
     logger.info(`  • [${s.id}] ${s.label} — "${s.query}" (cada ${s.everyMinutes} min, ${s.active ? "activa" : "pausada"})`);
   }
+
+  const criteria = await loadAlertCriteria(db);
+  logger.info(
+    {
+      minScoreToAlert: criteria.minScoreToAlert,
+      maxAlertsPerRun: criteria.maxAlertsPerRun,
+      defaultTargetMargin: criteria.defaultTargetMargin,
+      targetMarginByCategory: criteria.targetMarginByCategory,
+      blockSellerAfterDowns: criteria.blockSellerAfterDowns,
+    },
+    "Criterios de alerta",
+  );
 
   client.close();
 }

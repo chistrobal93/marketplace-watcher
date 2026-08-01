@@ -45,6 +45,8 @@ export const searches = sqliteTable("searches", {
   radiusKm: integer("radius_km").notNull().default(60),
   /** Categoría opcional para acotar la búsqueda y agrupar comparables. */
   category: text("category"),
+  /** Palabras que descartan un listing si aparecen en el título (filtro duro). */
+  excludeKeywords: text("exclude_keywords", { mode: "json" }).$type<string[]>(),
   /** Frecuencia objetivo en minutos (el scheduler aplica jitter). */
   everyMinutes: integer("every_minutes").notNull().default(120),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
@@ -150,6 +152,30 @@ export const feedback = sqliteTable(
   (t) => [index("idx_feedback_listing").on(t.listingFbId)],
 );
 
+/**
+ * Criterios de alerta deterministas (fila única, id = 1). La contraparte
+ * estructurada del perfil semántico (`preference_profiles`): números que lee el
+ * código (scorer heurístico y umbral de alerta), no prosa que lee el LLM. En
+ * Fase 2 el LLM los edita vía tool calls validadas con zod (ver `scoring/criteria.ts`).
+ */
+export const alertCriteria = sqliteTable("alert_criteria", {
+  id: integer("id").primaryKey(),
+  /** Score mínimo (0-100) para alertar. Con el mapeo del scorer, 50 = "alcanza el margen objetivo". */
+  minScoreToAlert: integer("min_score_to_alert").notNull().default(50),
+  /** Tope de alertas por ejecución para no inundar el chat. */
+  maxAlertsPerRun: integer("max_alerts_per_run").notNull().default(10),
+  /** Margen objetivo como fracción (0.25 = 25%) para categorías sin override. */
+  defaultTargetMargin: real("default_target_margin").notNull().default(0.25),
+  /** Overrides de margen objetivo por categoría, p. ej. { pedals: 0.3 }. */
+  targetMarginByCategory: text("target_margin_by_category", { mode: "json" })
+    .$type<Record<string, number>>()
+    .notNull()
+    .$defaultFn(() => ({})),
+  /** Nº de feedbacks "down" sobre un mismo vendedor para bloquearlo en los filtros duros. */
+  blockSellerAfterDowns: integer("block_seller_after_downs").notNull().default(2),
+  updatedAt: timestamp("updated_at").notNull().$defaultFn(now),
+});
+
 /** Historial versionado del perfil de preferencias en Markdown. */
 export const preferenceProfiles = sqliteTable("preference_profiles", {
   version: integer("version").primaryKey({ autoIncrement: true }),
@@ -188,5 +214,6 @@ export type NewListing = typeof listings.$inferInsert;
 export type Seller = typeof sellers.$inferSelect;
 export type Score = typeof scores.$inferSelect;
 export type Feedback = typeof feedback.$inferSelect;
+export type AlertCriteria = typeof alertCriteria.$inferSelect;
 export type PreferenceProfile = typeof preferenceProfiles.$inferSelect;
 export type ScrapeRun = typeof scrapeRuns.$inferSelect;
